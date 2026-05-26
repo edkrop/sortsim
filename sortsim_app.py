@@ -52,8 +52,9 @@ COLUMNA_PROPIEDADES = "Machine_Property"
 COLUMNA_DIRECCION = "Unfit_If"
 
 DENOMINACIONES = ["5 ES2", "10 ES2", "20 ES2", "50 ES2", "100 ES2", "200 ES2"]
-COLUMNA_DENOM = "Denom"
-COLUMNA_CALIDAD = "Quality"
+COLUMNA_DENOM = ['DenomId', 'Denom']
+COLUMNA_CALIDAD = ['QualityId','Quality']
+RECHAZO = 'Reject'
 
 DECIMAL_CSV = "."
 
@@ -174,12 +175,15 @@ def run_simulation(settings_bytes: bytes, deno: str, csv_files, separador_csv):
             skipped.append((up.name, f"Missing properties: {sorted(list(missing))[:10]}{'...' if len(missing) > 10 else ''}"))
             continue
 
-        # Filtrar denominación y calidad si existen
-        if COLUMNA_DENOM in df.columns:
-            df = df[df[COLUMNA_DENOM] == deno]
-        if COLUMNA_CALIDAD in df.columns:
-            df = df[df[COLUMNA_CALIDAD] != "Reject"]
+        # Filtrar denominación y calidad si existen.
+        col_deno = next((x for x in COLUMNA_DENOM if x in df.columns), None)
+        if col_deno != None:
+            df = df[df[col_deno] == deno]
+        col_cal = next((x for x in COLUMNA_CALIDAD if x in df.columns), None)
+        if col_cal != None:
+            df = df[df[col_cal] != RECHAZO]
 
+        # Solo columnas de propiedades        
         df = df[propiedades]
 
         # EXCLUIR NaN
@@ -190,7 +194,7 @@ def run_simulation(settings_bytes: bytes, deno: str, csv_files, separador_csv):
             dropped_nan.append((up.name, dropped))
 
         if len(df) == 0:
-            skipped.append((up.name, "No valid banknotes remain after filtering by series and removing Rejects and NaN"))
+            skipped.append((up.name, "No valid banknotes remain after filtering by denomination and removing Rejects and NaN"))
             continue
 
         sample_sizes[i] = int(len(df))
