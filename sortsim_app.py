@@ -54,7 +54,7 @@ COLUMNA_DIRECCION = "Unfit_If"
 DENOMINACIONES = ["5 ES2", "10 ES2", "20 ES2", "50 ES2", "100 ES2", "200 ES2"]
 COLUMNA_DENOM = ['DenomId', 'Denom']
 COLUMNA_CALIDAD = ['QualityId','Quality']
-RECHAZO = 'Reject'
+CALIDADES_VALIDAS = ['Fit ES2', 'Unfit ES2']
 
 DECIMAL_CSV = "."
 
@@ -181,7 +181,7 @@ def run_simulation(settings_bytes: bytes, deno: str, csv_files, separador_csv):
             df = df[df[col_deno] == deno]
         col_cal = next((x for x in COLUMNA_CALIDAD if x in df.columns), None)
         if col_cal != None:
-            df = df[df[col_cal] != RECHAZO]
+            df = df[df[col_cal].isin(CALIDADES_VALIDAS)]
 
         # Solo columnas de propiedades        
         df = df[propiedades]
