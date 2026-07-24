@@ -90,7 +90,7 @@ def build_results_workbook_bytes(
 ):
     output = BytesIO()
     filename = f"{deno_col}_{datetime.now().strftime('%Y-%m-%d-%H-%M-%S')}.xlsx"
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+    with pd.ExcelWriter(output) as writer:
         samples_sizes_df.to_excel(writer, sheet_name="Samples Sizes", index=False)
         unfit_rates_df.to_excel(writer, sheet_name="Unfit Rates", index=False)
         unfit_bn_per_criteria_df.to_excel(writer, sheet_name="Unfit BN per Criteria", index=False)
@@ -106,8 +106,8 @@ def run_simulation(settings_bytes: bytes, deno: str, csv_files, separador_csv):
     deno_col = deno.replace(" ", "")  # "5ES2", ...
 
     # --- Leer settings
-    thresholds = pd.read_excel(BytesIO(settings_bytes), sheet_name=HOJA_UMBRALES, engine="openpyxl")
-    logica_df = pd.read_excel(BytesIO(settings_bytes), sheet_name=HOJA_LOGICA, engine="openpyxl")
+    thresholds = pd.read_excel(BytesIO(settings_bytes), sheet_name=HOJA_UMBRALES)
+    logica_df = pd.read_excel(BytesIO(settings_bytes), sheet_name=HOJA_LOGICA)
 
     # --- Validaciones mínimas
     required_thr_cols = {COLUMNA_PROPIEDADES, COLUMNA_DIRECCION, deno_col}
